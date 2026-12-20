@@ -4,7 +4,10 @@ using StudyPulse.Application;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
-Env.Load();
+
+if (File.Exists(".env")){
+    Env.Load();
+}
 
 var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__PostgresConnection")
                        ?? throw new InvalidOperationException("Falta la cadena de conexión");

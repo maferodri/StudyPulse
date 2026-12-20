@@ -1,0 +1,46 @@
+name: Backend CI
+
+on:
+  push:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-ci.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+          cache: true
+          cache-dependency-path: |
+            backend/StudyPulse.API/StudyPulse.API.csproj
+            backend/StudyPulse.Application/StudyPulse.Application.csproj
+            backend/StudyPulse.Domain/StudyPulse.Domain.csproj
+            backend/StudyPulse.Infrastructure/StudyPulse.Infrastructure.csproj
+
+      - name: Restaurar dependencias
+        run: dotnet restore StudyPulse.slnx
+
+      - name: Compilar
+        run: dotnet build StudyPulse.slnx -c Release --no-restore
+
+      - name: Ejecutar tests
+        run: dotnet test StudyPulse.slnx -c Release --no-build --verbosity normal
