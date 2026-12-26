@@ -6,10 +6,11 @@ interface ActivityCardProps extends Activity {
   //reciben una activity y no devuelven nada
   onEdit: (activity: Activity) => void
   onDelete: (activity: Activity) => void
+  onAddTask: (activity: Activity) => void
 }
 
 // --- ZONA 2: LA FIRMA ---
-export function ActivityCard({ id, nombre, isDeleting, onEdit, onDelete }: ActivityCardProps) {
+export function ActivityCard({ id, nombre, isDeleting, onEdit, onDelete, onAddTask }: ActivityCardProps) {
   // --- ZONA 3: LÓGICA ---
   // (Vacío: componente puramente presentacional; solo avisa hacia arriba)
 
@@ -54,9 +55,10 @@ export function ActivityCard({ id, nombre, isDeleting, onEdit, onDelete }: Activ
     </h3>
 
     <button
-        disabled
-        title="Disponible próximamente"
-        className="mt-auto w-full rounded-lg border border-line bg-brand-50 py-2.5 px-4 text-sm font-medium text-ink-subtle cursor-not-allowed"
+        type="button"
+        onClick={() => onAddTask({ id, nombre })}
+        disabled={isDeleting}
+        className="mt-auto w-full rounded-lg border border-line bg-brand-50 hover:bg-brand-100 text-brand-700 py-2.5 px-4 text-sm font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
     >
         Agregar tarea
     </button>

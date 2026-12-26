@@ -1,8 +1,8 @@
 using FluentValidation;
-using StudyPulse.Application.Features.Studies.DTOs;
+using StudyPulse.Application.Features.TasksStatus.DTOs;
 using StudyPulse.Application.Interfaces;
 
-namespace StudyPulse.Application.Features.Studies.Validators;
+namespace StudyPulse.Application.Features.TasksStatus.Validators;
 
 public class CreateTaskStatusValidator: AbstractValidator<CreateTaskStatusRequestDto>
 {

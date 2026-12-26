@@ -6,6 +6,8 @@ public class TaskResponseDto
     public string Descripcion { get; set; } = string.Empty;
     public DateTimeOffset FechaCreacion { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset FechaEntrega { get; set; }
-    public string StudyNombre { get; set; } = string.Empty; 
+    public string ActivityNombre { get; set; } = string.Empty;
     public string TaskStatusNombre { get; set; } = string.Empty;
+    public int ActivityId { get; set; }
+    public int TaskStatusId { get; set; }
 }

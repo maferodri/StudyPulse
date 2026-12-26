@@ -14,7 +14,7 @@ public class TaskController: ControllerBase
     private readonly ITaskRepository _repository;
     private readonly IValidator<CreateTaskRequestDto> _createValidator;
     private readonly IValidator<UpdateTaskRequestDto> _updateValidator;
-    
+
     public TaskController(ITaskRepository repository, IValidator<CreateTaskRequestDto> createValidator, IValidator<UpdateTaskRequestDto> updateValidator)
     {
         _repository = repository;
@@ -33,10 +33,12 @@ public class TaskController: ControllerBase
             Descripcion = h.Descripcion,
             FechaCreacion = h.FechaCreacion,
             FechaEntrega = h.FechaEntrega,
-            StudyNombre = h.Activity.Nombre,
-            TaskStatusNombre =  h.TaskStatus.Nombre
+            ActivityNombre = h.Activity.Nombre,
+            TaskStatusNombre =  h.TaskStatus.Nombre,
+            ActivityId = h.ActivityId,
+            TaskStatusId = h.TaskStatusId,
         });
-        
+
         return Ok(response);
     }
 
@@ -49,17 +51,20 @@ public class TaskController: ControllerBase
         {
             return NotFound(new{mensaje = $"No se encontro la tarea con el ID {id}" });
         }
-        
+
         var response = new TaskResponseDto
         {
             Id = tasks.Id,
             Descripcion = tasks.Descripcion,
             FechaCreacion = tasks.FechaCreacion,
             FechaEntrega = tasks.FechaEntrega,
-            StudyNombre = tasks.Activity.Nombre,
-            TaskStatusNombre = tasks.TaskStatus.Nombre
+            ActivityNombre = tasks.Activity.Nombre,
+            TaskStatusNombre = tasks.TaskStatus.Nombre,
+            ActivityId = tasks.ActivityId,
+            TaskStatusId = tasks.TaskStatusId,
+
         };
-        
+
         return Ok(response);
     }
 
@@ -76,8 +81,8 @@ public class TaskController: ControllerBase
         {
             Descripcion = request.Descripcion,
             FechaEntrega = request.FechaEntrega,
-            ActivityId = request.StudyId,
-            TaskStatusId =  request.StudyStatusId
+            ActivityId = request.ActivityId,
+            TaskStatusId =  request.TaskStatusId
         };
 
         var taskCreated = await _repository.AddAsync(newTask);
@@ -88,10 +93,12 @@ public class TaskController: ControllerBase
             Descripcion = taskCreated.Descripcion,
             FechaCreacion = taskCreated.FechaCreacion,
             FechaEntrega = request.FechaEntrega.ToUniversalTime(),
-            StudyNombre = taskCreated.Activity.Nombre,
-            TaskStatusNombre = taskCreated.TaskStatus.Nombre
+            ActivityNombre = taskCreated.Activity.Nombre,
+            TaskStatusNombre = taskCreated.TaskStatus.Nombre,
+            ActivityId = taskCreated.ActivityId,
+            TaskStatusId = taskCreated.TaskStatusId,
         };
-        
+
         return CreatedAtAction(nameof(GetTaskById), new { id = response.Id }, response);
     }
 
@@ -130,6 +137,12 @@ public class TaskController: ControllerBase
             huboCambios = true;
         }
 
+        if (request.TaskStatusId.HasValue && request.TaskStatusId.Value != tasks.TaskStatusId)
+        {
+            tasks.TaskStatusId = request.TaskStatusId.Value;
+            huboCambios = true;
+        }
+
         if (!huboCambios)
         {
             return BadRequest(new { mensaje = "No se detectaron cambios respecto a los valores actuales" });
@@ -147,7 +160,7 @@ public class TaskController: ControllerBase
         {
             return NotFound(new { mensaje = $"No se encontró la tarea con el ID {id}" });
         }
-        
+
         await _repository.DeleteAsync(tasks);
         return NoContent();
     }

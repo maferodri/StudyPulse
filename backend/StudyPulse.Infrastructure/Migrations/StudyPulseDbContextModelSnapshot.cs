@@ -39,23 +39,6 @@ namespace StudyPulse.Infrastructure.Migrations
                     b.ToTable("Activities");
                 });
 
-            modelBuilder.Entity("StudyPulse.Domain.Entities.StudyStatus", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Nombre")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("StudyStatuses");
-                });
-
             modelBuilder.Entity("StudyPulse.Domain.Entities.Task", b =>
                 {
                     b.Property<int>("Id")
@@ -77,16 +60,33 @@ namespace StudyPulse.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("FechaEntrega")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("StudyStatusId")
+                    b.Property<int>("TaskStatusId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ActivityId");
 
-                    b.HasIndex("StudyStatusId");
+                    b.HasIndex("TaskStatusId");
 
                     b.ToTable("Tasks");
+                });
+
+            modelBuilder.Entity("StudyPulse.Domain.Entities.TaskStatus", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TasksStatus");
                 });
 
             modelBuilder.Entity("StudyPulse.Domain.Entities.Task", b =>
@@ -97,15 +97,15 @@ namespace StudyPulse.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("StudyPulse.Domain.Entities.StudyStatus", "StudyStatus")
+                    b.HasOne("StudyPulse.Domain.Entities.TaskStatus", "TaskStatus")
                         .WithMany()
-                        .HasForeignKey("StudyStatusId")
+                        .HasForeignKey("TaskStatusId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Activity");
 
-                    b.Navigation("StudyStatus");
+                    b.Navigation("TaskStatus");
                 });
 #pragma warning restore 612, 618
         }

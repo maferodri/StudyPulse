@@ -13,11 +13,3 @@ export interface CreateActivityDto {
 export interface UpdateActivityDto {
     nombre: string
 }
-
-// Contrato de error de FluentValidation
-export interface FluentValidationError {
-    propertyName: string
-    errorMessage: string
-    attemptedValue?: unknown
-    errorCode?: string
-}
