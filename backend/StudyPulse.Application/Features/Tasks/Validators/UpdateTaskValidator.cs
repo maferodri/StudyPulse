@@ -25,10 +25,10 @@ public class UpdateTaskValidator: AbstractValidator<UpdateTaskRequestDto>
             .WithMessage("No existe una actividad con ese ID.")
             .When(s => s.ActivityId.HasValue);
 
-        RuleFor(s => s.StudyStatusId)
+        RuleFor(s => s.TaskStatusId)
             .GreaterThan(0).WithMessage("Debe seleccionar un estado válido.")
             .MustAsync(async (id, ct) => await studyStatusRepository.GetByIdAsync(id!.Value) != null)
             .WithMessage("No existe un estado con ese ID.")
-            .When(s => s.StudyStatusId.HasValue);
+            .When(s => s.TaskStatusId.HasValue);
     }
 }

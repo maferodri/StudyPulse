@@ -5,7 +5,11 @@ import { ActivityCard } from './ActivityCard'
 import { CreateActivityForm } from './CreateActivityForm'
 import { EditActivityForm } from './EditActivityForm'
 
-export function ActivityCatalogView() {
+interface ActivityCatalogViewProps {
+  onAddTask: (activity: Activity) => void
+}
+
+export function ActivityCatalogView({ onAddTask }: ActivityCatalogViewProps) {
   // --- ZONA 3: CEREBRO DEL MÓDULO ---
   const [activities, setActivities] = useState<Activity[]>([])
   const [loading, setLoading] = useState<boolean>(true)
@@ -167,7 +171,7 @@ export function ActivityCatalogView() {
             type="button"
             onClick={() => setSortAsc((current) => !current)}
             title="Cambiar el orden alfabético"
-            className="inline-flex items-center gap-2 border border-line bg-surface text-ink-muted hover:text-brand-600 hover:border-brand-400 text-xs font-medium px-3 py-2 rounded-lg transition-colors cursor-pointe"
+            className="inline-flex items-center gap-2 border border-line bg-surface text-ink-muted hover:text-brand-600 hover:border-brand-400 text-xs font-medium px-3 py-2 rounded-lg transition-colors cursor-pointer"
           >
             {sortAsc ? 'A -> Z' : 'Z -> A'}
           </button>
@@ -176,11 +180,10 @@ export function ActivityCatalogView() {
             Mostrando <strong className="text-brand-600">{visibleActivities.length}</strong> de{' '}
             {activities.length} actividades
           </span>
-
         </div>
       </div>
 
-    {/* 1. Estado de Carga */}
+      {/* 1. Estado de Carga */}
       {loading && (
         <div aria-busy="true" className="bg-surface border border-line rounded-2xl p-12 text-center">
           <p className="text-brand-600 font-semibold animate-pulse text-lg">
@@ -219,6 +222,7 @@ export function ActivityCatalogView() {
               isDeleting={deletingId === activity.id}
               onEdit={handleEdit}
               onDelete={handleDelete}
+              onAddTask={onAddTask}
             />
           ))}
         </section>

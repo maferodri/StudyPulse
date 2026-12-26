@@ -2,7 +2,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using StudyPulse.Application.Interfaces;
 using StudyPulse.Domain.Entities;
-using StudyPulse.Application.Features.Studies.DTOs;
+using StudyPulse.Application.Features.TasksStatus.DTOs;
 using TaskStatus = StudyPulse.Domain.Entities.TaskStatus;
 
 namespace StudyPulse.API.Controllers;
@@ -39,7 +39,7 @@ public class TaskStatusController: Controller
             Id = s.Id,
             Nombre = s.Nombre
         });
-        
+
         return Ok(response);
     }
 
@@ -58,7 +58,7 @@ public class TaskStatusController: Controller
             Id = tasksStatus.Id,
             Nombre = tasksStatus.Nombre
         };
-        
+
         return Ok(response);
     }
 
@@ -83,7 +83,7 @@ public class TaskStatusController: Controller
             Id = taskStatusCreado.Id,
             Nombre = taskStatusCreado.Nombre
         };
-        
+
         return CreatedAtAction(nameof(GetTasksStatusById), new { id = taskStatusCreado.Id }, response);
     }
 
@@ -101,7 +101,7 @@ public class TaskStatusController: Controller
         {
             return NotFound(new { mensaje = $"No se encontro el estado con el ID {id}" });
         }
-        
+
         if (await _repository.ExistsByNombreAsync(request.Nombre, excludeId: id))
         {
             return Conflict(new { mensaje = "Ya existe un estado con ese nombre." });
@@ -111,9 +111,9 @@ public class TaskStatusController: Controller
         {
             return BadRequest(new {mensaje = "El nuevo nombre del estado no puede ser idéntico al nombre actual"});
         }
-        
+
         tasksStatus.Nombre = request.Nombre;
-        
+
         await _repository.UpdateAsync(tasksStatus);
         return NoContent();
     }
@@ -131,7 +131,7 @@ public class TaskStatusController: Controller
         {
             return Conflict(new { mensaje = "No se puede eliminar el estado porque tiene tareas asociadas." });
         }
-        
+
         await _repository.DeleteAsync(tasksStatus);
         return NoContent();
     }

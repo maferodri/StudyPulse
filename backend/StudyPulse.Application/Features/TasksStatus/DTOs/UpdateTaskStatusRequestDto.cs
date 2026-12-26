@@ -1,4 +1,4 @@
-namespace StudyPulse.Application.Features.Studies.DTOs;
+namespace StudyPulse.Application.Features.TasksStatus.DTOs;
 
 public class UpdateTaskStatusRequestDto
 {
