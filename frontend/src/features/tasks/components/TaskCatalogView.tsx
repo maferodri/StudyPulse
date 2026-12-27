@@ -8,11 +8,13 @@ import { EditTaskForm } from './EditTaskForm'
 
 interface TaskCatalogViewProps {
   initialActivityId?: number | null
+  initialCreateOpen?: boolean
   onInitialActivityConsumed?: () => void
 }
 
 export function TaskCatalogView({
   initialActivityId = null,
+  initialCreateOpen = false,
   onInitialActivityConsumed,
 }: TaskCatalogViewProps) {
   const [tasks, setTasks] = useState<Task[]>([])
@@ -21,7 +23,9 @@ export function TaskCatalogView({
   const [search, setSearch] = useState<string>('')
   const [sortAsc, setSortAsc] = useState<boolean>(true)
 
-  const [isFormOpen, setIsFormOpen] = useState<boolean>(initialActivityId !== null)
+  const [isFormOpen, setIsFormOpen] = useState<boolean>(
+    initialCreateOpen || initialActivityId !== null
+  )
   const [formActivityId, setFormActivityId] = useState<number | null>(initialActivityId)
   const [editingTask, setEditingTask] = useState<Task | null>(null)
   const [deletingId, setDeletingId] = useState<number | null>(null)
@@ -111,7 +115,7 @@ export function TaskCatalogView({
     return (
       task.descripcion.toLowerCase().includes(term) ||
       task.activityNombre.toLowerCase().includes(term) ||
-      task.taskStatusNombre.toLowerCase().includes(term)
+      task.taskStatus.toLowerCase().includes(term)
     )
   })
 

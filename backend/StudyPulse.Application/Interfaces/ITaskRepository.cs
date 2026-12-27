@@ -10,7 +10,6 @@ public interface ITaskRepository
     Task<Task> AddAsync(Task task);
     Task <Task> UpdateAsync(Task task);
     System.Threading.Tasks.Task DeleteAsync(Task task);
-    
+
     Task<bool> ExistsByTaskIdAsync(int activityId);
-    Task<bool> ExistsByTaskStatusIdAsync(int studyStatusId);
 }

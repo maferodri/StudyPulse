@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { BookOpen, ListChecks, type LucideIcon } from 'lucide-react'
+import { BookOpen, ListChecks, LayoutDashboard, type LucideIcon } from 'lucide-react'
 import { getActivitiesAsync } from '../features/activities/api/activitiesApi'
 
-export type AppView = 'activities' | 'tasks'
+export type AppView = 'dashboard' | 'activities' | 'tasks'
 
 interface AppLayoutProps {
   children: ReactNode
@@ -17,6 +17,7 @@ interface MenuItem {
 }
 
 const menu: MenuItem[] = [
+  { label: 'Dashboard', icon: LayoutDashboard, view: 'dashboard'},
   { label: 'Actividades', icon: BookOpen, view: 'activities' },
   { label: 'Tareas', icon: ListChecks, view: 'tasks' }
 ]

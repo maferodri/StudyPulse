@@ -55,9 +55,14 @@ export function TaskCard({ task, isDeleting, onEdit, onDelete }: TaskCardProps) 
         </div>
       </div>
 
-      <span className="self-start bg-brand-50 border border-brand-100 text-brand-700 text-xs font-medium px-2.5 py-1 rounded-full">
-        {task.taskStatusNombre}
-      </span>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="bg-brand-50 border border-brand-100 text-brand-700 text-xs font-medium px-2.5 py-1 rounded-full">
+          {task.taskStatus === 'EnProgreso' ? 'En Progreso' : task.taskStatus}
+        </span>
+        <span className="bg-canvas border border-line text-ink-muted text-xs font-medium px-2.5 py-1 rounded-full">
+          {task.difficulty}
+        </span>
+      </div>
 
       <h3 className="text-lg font-bold text-ink leading-snug line-clamp-2" title={task.descripcion}>
         {task.descripcion}

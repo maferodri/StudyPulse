@@ -6,7 +6,7 @@ namespace StudyPulse.Application.Features.Tasks.Validators;
 
 public class CreateTaskValidator: AbstractValidator<CreateTaskRequestDto>
 {
-    public CreateTaskValidator(ITaskStatusRepository studyStatusRepository, IActivityRepository activityRepository)
+    public CreateTaskValidator(IActivityRepository activityRepository)
     {
         RuleFor(s => s.Descripcion)
             .NotEmpty().WithMessage("Descripcion no puede estar vacio")
@@ -22,9 +22,10 @@ public class CreateTaskValidator: AbstractValidator<CreateTaskRequestDto>
             .MustAsync(async (id, ct) => await activityRepository.GetByIdAsync(id) != null)
             .WithMessage("No existe una actividad con ese ID.");
 
-        RuleFor(s => s.TaskStatusId)
-            .GreaterThan(0).WithMessage("Debe seleccionar un estado válido.")
-            .MustAsync(async (id, ct) => await studyStatusRepository.GetByIdAsync(id) != null)
-            .WithMessage("No existe un estado con ese ID.");
+        RuleFor(s => s.TaskStatus)
+            .IsInEnum().WithMessage("Debe seleccionar un estado válido");
+
+        RuleFor(s => s.Difficulty)
+            .IsInEnum().WithMessage("Debe seleccionar una dificultad válida");
     }
 }

@@ -17,7 +17,6 @@ public static class DependencyInjection {
         //La Inyección
         services.AddScoped<IActivityRepository, ActivityRepository>();
         services.AddScoped<ITaskRepository, TaskRepository>();
-        services.AddScoped<ITaskStatusRepository, TaskStatusRepository>();
         return services;
     }
 }

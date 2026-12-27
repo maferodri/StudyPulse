@@ -54,39 +54,28 @@ namespace StudyPulse.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("Difficulty")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("FechaCompletada")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTimeOffset>("FechaCreacion")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTimeOffset>("FechaEntrega")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("TaskStatusId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ActivityId");
-
-                    b.HasIndex("TaskStatusId");
-
-                    b.ToTable("Tasks");
-                });
-
-            modelBuilder.Entity("StudyPulse.Domain.Entities.TaskStatus", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Nombre")
+                    b.Property<string>("TaskStatus")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
 
-                    b.ToTable("TasksStatus");
+                    b.HasIndex("ActivityId");
+
+                    b.ToTable("Tasks");
                 });
 
             modelBuilder.Entity("StudyPulse.Domain.Entities.Task", b =>
@@ -97,15 +86,7 @@ namespace StudyPulse.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("StudyPulse.Domain.Entities.TaskStatus", "TaskStatus")
-                        .WithMany()
-                        .HasForeignKey("TaskStatusId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.Navigation("Activity");
-
-                    b.Navigation("TaskStatus");
                 });
 #pragma warning restore 612, 618
         }

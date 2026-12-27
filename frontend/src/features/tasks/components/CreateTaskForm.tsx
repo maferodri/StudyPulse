@@ -1,10 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import type { Activity } from '../../activities/types/activity.types'
-import type { TaskStatus } from '../../taskStatuses/types/taskStatuses.types'
-import type { CreateTaskDto, Task } from '../types/task.types'
+import type { CreateTaskDto, Task, TaskDifficulty, TaskStatus } from '../types/task.types'
+import { TASK_STATUS_OPTIONS, TASK_DIFFICULTY_OPTIONS } from '../types/task.types'
 import { createTaskAsync } from '../api/tasksApi'
 import { getActivitiesAsync } from '../../activities/api/activitiesApi'
-import { getTaskStatusesAsync } from '../../taskStatuses/api/taskStatusesApi'
 import { extractBackendErrorMessage } from '../../../shared/api/httpClient'
 
 interface CreateTaskFormProps {
@@ -23,10 +22,10 @@ export function CreateTaskForm({
   const [activityId, setActivityId] = useState<string>(
     initialActivityId !== null ? String(initialActivityId) : ''
   )
-  const [taskStatusId, setTaskStatusId] = useState<string>('')
 
   const [activities, setActivities] = useState<Activity[]>([])
-  const [taskStatuses, setTaskStatuses] = useState<TaskStatus[]>([])
+  const [taskStatus, setTaskStatus] = useState<TaskStatus | ''>('')
+  const [difficulty, setDifficulty] = useState<TaskDifficulty | ''>('')
   const [loadingOptions, setLoadingOptions] = useState<boolean>(true)
   const [optionsError, setOptionsError] = useState<string | null>(null)
 
@@ -36,29 +35,26 @@ export function CreateTaskForm({
   useEffect(() => {
     let isMounted = true
 
-    Promise.all([getActivitiesAsync(), getTaskStatusesAsync()])
-      .then(([activitiesData, statusesData]) => {
+    getActivitiesAsync()
+      .then((activitiesData) => {
         if (!isMounted) return
         setActivities(activitiesData)
-        setTaskStatuses(statusesData)
         setOptionsError(null)
       })
       .catch((error) => {
         if (!isMounted) return
-        console.error('Fallo al cargar actividades/estados:', error)
         setOptionsError(extractBackendErrorMessage(error))
       })
       .finally(() => {
         if (isMounted) setLoadingOptions(false)
       })
 
-    return () => {
-      isMounted = false
-    }
+    return () => { isMounted = false }
   }, [])
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (!taskStatus || !difficulty) return
 
     try {
       setIsSaving(true)
@@ -68,7 +64,8 @@ export function CreateTaskForm({
         descripcion: descripcion.trim(),
         fechaEntrega: new Date(fechaEntrega).toISOString(),
         activityId: Number(activityId),
-        taskStatusId: Number(taskStatusId),
+        taskStatus,
+        difficulty
       }
 
       const createdTask = await createTaskAsync(dto)
@@ -119,13 +116,7 @@ export function CreateTaskForm({
             maxLength={100}
             className="bg-surface border border-line rounded-lg px-4 py-2.5 text-sm text-ink placeholder-ink-subtle focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 transition disabled:opacity-60"
           />
-          <span
-            className={
-              descripcion.length > 100
-                ? 'text-xs text-red-600 self-end'
-                : 'text-xs text-ink-muted self-end'
-            }
-          >
+          <span className={descripcion.length > 100 ? 'text-xs text-red-600 self-end' : 'text-xs text-ink-muted self-end'}>
             {descripcion.length} / 100
           </span>
         </div>
@@ -172,17 +163,36 @@ export function CreateTaskForm({
           </label>
           <select
             id="create-task-status"
-            value={taskStatusId}
-            onChange={(e) => setTaskStatusId(e.target.value)}
+            value={taskStatus}
+            onChange={(e) => setTaskStatus(e.target.value as TaskStatus)}
             disabled={inputsDisabled}
             required
             className="bg-surface border border-line rounded-lg px-4 py-2.5 text-sm text-ink focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 transition disabled:opacity-60"
           >
             <option value="">Selecciona un estado</option>
-            {taskStatuses.map((status) => (
-              <option key={status.id} value={status.id}>
-                {status.nombre}
+            {TASK_STATUS_OPTIONS.map((status) => (
+              <option key={status} value={status}>
+                {status === 'EnProgreso' ? 'En Progreso' : status}
               </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <label htmlFor="create-task-difficulty" className="text-xs font-medium text-ink-muted">
+            Dificultad
+          </label>
+          <select
+            id="create-task-difficulty"
+            value={difficulty}
+            onChange={(e) => setDifficulty(e.target.value as TaskDifficulty)}
+            disabled={inputsDisabled}
+            required
+            className="bg-surface border border-line rounded-lg px-4 py-2.5 text-sm text-ink focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 transition disabled:opacity-60"
+          >
+            <option value="">Selecciona una dificultad</option>
+            {TASK_DIFFICULTY_OPTIONS.map((level) => (
+              <option key={level} value={level}>{level}</option>
             ))}
           </select>
         </div>
