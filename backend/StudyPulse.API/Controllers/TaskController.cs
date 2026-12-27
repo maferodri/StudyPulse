@@ -1,7 +1,8 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using StudyPulse.Application.Interfaces;
-using StudyPulse.Domain.Entities;
+using StudyPulse.Domain.Enum;
+using TaskStatus = StudyPulse.Domain.Enum.TaskStatus;
 using StudyPulse.Application.Features.Tasks.DTOs;
 using Task = StudyPulse.Domain.Entities.Task;
 
@@ -33,10 +34,11 @@ public class TaskController: ControllerBase
             Descripcion = h.Descripcion,
             FechaCreacion = h.FechaCreacion,
             FechaEntrega = h.FechaEntrega,
+            FechaCompletada = h.FechaCompletada,
             ActivityNombre = h.Activity.Nombre,
-            TaskStatusNombre =  h.TaskStatus.Nombre,
             ActivityId = h.ActivityId,
-            TaskStatusId = h.TaskStatusId,
+            TaskStatus = h.TaskStatus,
+            Difficulty = h.Difficulty,
         });
 
         return Ok(response);
@@ -58,11 +60,11 @@ public class TaskController: ControllerBase
             Descripcion = tasks.Descripcion,
             FechaCreacion = tasks.FechaCreacion,
             FechaEntrega = tasks.FechaEntrega,
+            FechaCompletada = tasks.FechaCompletada,
             ActivityNombre = tasks.Activity.Nombre,
-            TaskStatusNombre = tasks.TaskStatus.Nombre,
             ActivityId = tasks.ActivityId,
-            TaskStatusId = tasks.TaskStatusId,
-
+            TaskStatus = tasks.TaskStatus,
+            Difficulty = tasks.Difficulty,
         };
 
         return Ok(response);
@@ -82,7 +84,9 @@ public class TaskController: ControllerBase
             Descripcion = request.Descripcion,
             FechaEntrega = request.FechaEntrega,
             ActivityId = request.ActivityId,
-            TaskStatusId =  request.TaskStatusId
+            TaskStatus = request.TaskStatus,
+            Difficulty = request.Difficulty,
+            FechaCompletada = request.TaskStatus == TaskStatus.Completada ? DateTimeOffset.UtcNow : null
         };
 
         var taskCreated = await _repository.AddAsync(newTask);
@@ -93,10 +97,11 @@ public class TaskController: ControllerBase
             Descripcion = taskCreated.Descripcion,
             FechaCreacion = taskCreated.FechaCreacion,
             FechaEntrega = request.FechaEntrega.ToUniversalTime(),
+            FechaCompletada = taskCreated.FechaCompletada,
             ActivityNombre = taskCreated.Activity.Nombre,
-            TaskStatusNombre = taskCreated.TaskStatus.Nombre,
             ActivityId = taskCreated.ActivityId,
-            TaskStatusId = taskCreated.TaskStatusId,
+            TaskStatus = taskCreated.TaskStatus,
+            Difficulty = taskCreated.Difficulty,
         };
 
         return CreatedAtAction(nameof(GetTaskById), new { id = response.Id }, response);
@@ -137,9 +142,18 @@ public class TaskController: ControllerBase
             huboCambios = true;
         }
 
-        if (request.TaskStatusId.HasValue && request.TaskStatusId.Value != tasks.TaskStatusId)
+        if (request.TaskStatus.HasValue && request.TaskStatus.Value != tasks.TaskStatus)
         {
-            tasks.TaskStatusId = request.TaskStatusId.Value;
+            tasks.TaskStatus = request.TaskStatus.Value;
+            tasks.FechaCompletada = request.TaskStatus.Value == TaskStatus.Completada
+                ? DateTimeOffset.UtcNow
+                : null;
+            huboCambios = true;
+        }
+
+        if (request.Difficulty.HasValue && request.Difficulty.Value != tasks.Difficulty)
+        {
+            tasks.Difficulty = request.Difficulty.Value;
             huboCambios = true;
         }
 

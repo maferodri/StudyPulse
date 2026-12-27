@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using StudyPulse.Domain.Entities;
 using Task = StudyPulse.Domain.Entities.Task;
-using TaskStatus = StudyPulse.Domain.Entities.TaskStatus;
 
 namespace StudyPulse.Infrastructure.Data;
 
@@ -12,5 +11,15 @@ public class StudyPulseDbContext: DbContext
     public DbSet<Activity> Activities { get; set; }
     public DbSet<Task> Tasks { get; set; }
 
-    public DbSet<TaskStatus> TasksStatus { get; set; }
+    protected override void OnModelCreating(ModelBuilder modelBuilder) {
+        base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Task>()
+            .Property(t => t.TaskStatus)
+            .HasConversion<string>();
+
+        modelBuilder.Entity<Task>()
+            .Property(t => t.Difficulty)
+            .HasConversion<string>();
+    }
 }

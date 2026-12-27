@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using StudyPulse.Application.Interfaces;
-using StudyPulse.Domain.Entities;
 using StudyPulse.Infrastructure.Data;
 using Task = StudyPulse.Domain.Entities.Task;
 
@@ -19,7 +18,6 @@ public class TaskRepository: ITaskRepository
     {
         return await _context.Set<Task>()
             .Include( sd => sd.Activity)
-            .Include(sd => sd.TaskStatus)
             .ToListAsync();
     }
 
@@ -27,7 +25,6 @@ public class TaskRepository: ITaskRepository
     {
         return await _context.Tasks
             .Include(sd => sd.Activity)
-            .Include(sd => sd.TaskStatus)
             .FirstOrDefaultAsync(sd => sd.Id == id);
     }
 
@@ -35,13 +32,12 @@ public class TaskRepository: ITaskRepository
     {
         task.FechaCreacion = task.FechaCreacion.ToUniversalTime();
         task.FechaEntrega = task.FechaEntrega.ToUniversalTime();
-        
+
         await _context.Tasks.AddAsync(task);
         await _context.SaveChangesAsync();
-        
+
         await _context.Entry(task).Reference(sd => sd.Activity).LoadAsync();
-        await _context.Entry(task).Reference(sd => sd.TaskStatus).LoadAsync();
-        
+
         return task;
     }
 
@@ -57,14 +53,9 @@ public class TaskRepository: ITaskRepository
         _context.Tasks.Remove(task);
         return _context.SaveChangesAsync();
     }
-    
+
     public async Task<bool> ExistsByTaskIdAsync(int activityId)
     {
         return await _context.Tasks.AnyAsync(d => d.ActivityId == activityId);
-    }
-
-    public async Task<bool> ExistsByTaskStatusIdAsync(int taskStatusId)
-    {
-        return await _context.Tasks.AnyAsync(d => d.TaskStatusId == taskStatusId);
     }
 }

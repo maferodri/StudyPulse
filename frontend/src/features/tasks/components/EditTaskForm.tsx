@@ -1,10 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import type { Activity } from '../../activities/types/activity.types'
-import type { TaskStatus } from '../../taskStatuses/types/taskStatuses.types'
-import type { Task, UpdateTaskDto } from '../types/task.types'
+import type { Task, TaskDifficulty, TaskStatus, UpdateTaskDto } from '../types/task.types'
+import { TASK_DIFFICULTY_OPTIONS, TASK_STATUS_OPTIONS } from '../types/task.types'
 import { updateTaskAsync } from '../api/tasksApi'
 import { getActivitiesAsync } from '../../activities/api/activitiesApi'
-import { getTaskStatusesAsync } from '../../taskStatuses/api/taskStatusesApi'
 import { extractBackendErrorMessage } from '../../../shared/api/httpClient'
 
 interface EditTaskFormProps {
@@ -27,10 +26,10 @@ export function EditTaskForm({ task, onTaskUpdated, onCancel }: EditTaskFormProp
   const [descripcion, setDescripcion] = useState<string>(task.descripcion)
   const [fechaEntrega, setFechaEntrega] = useState<string>(toDateTimeLocal(task.fechaEntrega))
   const [activityId, setActivityId] = useState<string>(String(task.activityId))
-  const [taskStatusId, setTaskStatusId] = useState<string>(String(task.taskStatusId))
+  const [taskStatus, setTaskStatus] = useState<TaskStatus>(task.taskStatus)
+  const [difficulty, setDifficulty] = useState<TaskDifficulty>(task.difficulty)
 
   const [activities, setActivities] = useState<Activity[]>([])
-  const [taskStatuses, setTaskStatuses] = useState<TaskStatus[]>([])
   const [loadingOptions, setLoadingOptions] = useState<boolean>(true)
   const [optionsError, setOptionsError] = useState<string | null>(null)
 
@@ -40,16 +39,15 @@ export function EditTaskForm({ task, onTaskUpdated, onCancel }: EditTaskFormProp
   useEffect(() => {
     let isMounted = true
 
-    Promise.all([getActivitiesAsync(), getTaskStatusesAsync()])
-      .then(([activitiesData, statusesData]) => {
+    getActivitiesAsync()
+      .then((activitiesData) => {
         if (!isMounted) return
         setActivities(activitiesData)
-        setTaskStatuses(statusesData)
         setOptionsError(null)
       })
       .catch((error) => {
         if (!isMounted) return
-        console.error('Fallo al cargar actividades/estados:', error)
+        console.error('Fallo al cargar actividades:', error)
         setOptionsError(extractBackendErrorMessage(error))
       })
       .finally(() => {
@@ -71,20 +69,23 @@ export function EditTaskForm({ task, onTaskUpdated, onCancel }: EditTaskFormProp
       const newDescripcion = descripcion.trim()
       const newFechaEntrega = new Date(fechaEntrega).toISOString()
       const newActivityId = Number(activityId)
-      const newTaskStatusId = Number(taskStatusId)
 
       const dto: UpdateTaskDto = {
         descripcion: newDescripcion,
         fechaEntrega: newFechaEntrega,
         activityId: newActivityId,
-        taskStatusId: newTaskStatusId,
+        taskStatus,
+        difficulty,
       }
 
       await updateTaskAsync(task.id, dto)
 
-      // PUT responde 204 No Content: reconstruimos la tarea con los nombres nuevos
+      // PUT responde 204 No Content: reconstruimos la tarea en estado local
       const selectedActivity = activities.find((activity) => activity.id === newActivityId)
-      const selectedStatus = taskStatuses.find((status) => status.id === newTaskStatusId)
+      const newFechaCompletada =
+        taskStatus === 'Completada'
+          ? (task.fechaCompletada ?? new Date().toISOString())
+          : null
 
       onTaskUpdated({
         ...task,
@@ -92,8 +93,9 @@ export function EditTaskForm({ task, onTaskUpdated, onCancel }: EditTaskFormProp
         fechaEntrega: newFechaEntrega,
         activityId: newActivityId,
         activityNombre: selectedActivity?.nombre ?? task.activityNombre,
-        taskStatusId: newTaskStatusId,
-        taskStatusNombre: selectedStatus?.nombre ?? task.taskStatusNombre,
+        taskStatus,
+        difficulty,
+        fechaCompletada: newFechaCompletada,
       })
     } catch (error) {
       console.error('🚨 Auditoría del rechazo de .NET (PUT Task):', error)
@@ -115,7 +117,7 @@ export function EditTaskForm({ task, onTaskUpdated, onCancel }: EditTaskFormProp
       </div>
 
       {loadingOptions && (
-        <p className="text-sm text-ink-muted mb-4">Cargando actividades y estados...</p>
+        <p className="text-sm text-ink-muted mb-4">Cargando actividades...</p>
       )}
 
       {!loadingOptions && optionsError && (
@@ -186,16 +188,35 @@ export function EditTaskForm({ task, onTaskUpdated, onCancel }: EditTaskFormProp
           </label>
           <select
             id="edit-task-status"
-            value={taskStatusId}
-            onChange={(e) => setTaskStatusId(e.target.value)}
+            value={taskStatus}
+            onChange={(e) => setTaskStatus(e.target.value as TaskStatus)}
             disabled={inputsDisabled}
             required
             className="bg-surface border border-line rounded-lg px-4 py-2.5 text-sm text-ink focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 transition disabled:opacity-60"
           >
-            <option value="">Selecciona un estado</option>
-            {taskStatuses.map((status) => (
-              <option key={status.id} value={status.id}>
-                {status.nombre}
+            {TASK_STATUS_OPTIONS.map((status) => (
+              <option key={status} value={status}>
+                {status === 'EnProgreso' ? 'En Progreso' : status}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <label htmlFor="edit-task-difficulty" className="text-xs font-medium text-ink-muted">
+            Dificultad
+          </label>
+          <select
+            id="edit-task-difficulty"
+            value={difficulty}
+            onChange={(e) => setDifficulty(e.target.value as TaskDifficulty)}
+            disabled={inputsDisabled}
+            required
+            className="bg-surface border border-line rounded-lg px-4 py-2.5 text-sm text-ink focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 transition disabled:opacity-60"
+          >
+            {TASK_DIFFICULTY_OPTIONS.map((level) => (
+              <option key={level} value={level}>
+                {level}
               </option>
             ))}
           </select>
